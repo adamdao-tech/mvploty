@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { inquiriesRepo } from "@/lib/db";
+import { notifyNewInquiry } from "@/lib/mail";
 
 // Ověří token z widgetu "Nejsem robot" u Googlu. Bez nastaveného
 // RECAPTCHA_SECRET_KEY (např. lokální vývoj) kontrolu přeskočí.
@@ -47,5 +48,7 @@ export async function createInquiryAction(formData: FormData) {
   }
 
   await inquiriesRepo.create({ name, phone, email, fenceType, message });
+  // E-mail na mvploty@seznam.cz (viz src/lib/mail.ts); poptávka je uložená i když se nepošle.
+  await notifyNewInquiry({ name, phone, email, fenceType, message });
   redirect("/?sent=1#kontakt");
 }

@@ -72,6 +72,10 @@ Web běží na Cloudflare Workers přes [OpenNext](https://opennext.js.org/cloud
 - **Nahrané fotky:** Cloudflare R2 `mvploty-uploads` (binding `UPLOADS`; pokud chybí, založí ho při buildu `scripts/ensure-r2.mjs`), servírované na `/uploads/<soubor>`.
 - **Secrets** (Cloudflare dashboard → Settings → Variables and Secrets): `ADMIN_PASSWORD`, `SESSION_SECRET`,
   `RECAPTCHA_SECRET_KEY`. `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` musí být nastavená jako **build** proměnná.
+- **E-mail o nové poptávce** (`src/lib/mail.ts`): odchází přes SMTP Seznamu (`smtp.seznam.cz:465`).
+  Secrets `SMTP_USER` (např. `mvploty@seznam.cz`) a `SMTP_PASS` (heslo, při dvoufázovém ověření
+  „heslo pro aplikace“). Volitelně `NOTIFY_TO`, pokud mají poptávky chodit jinam než na `SMTP_USER`.
+  Bez nich se poptávka jen uloží do databáze. „Odpovědět“ v e-mailu jde rovnou zákazníkovi.
 
 Příkazy:
 
