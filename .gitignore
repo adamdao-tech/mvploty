@@ -46,3 +46,8 @@ next-env.d.ts
 
 # Windows download metadata
 *:Zone.Identifier
+
+# OpenNext / Wrangler
+/.open-next/
+/.wrangler/
+.dev.vars*
