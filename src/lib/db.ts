@@ -1,14 +1,35 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { slugify } from "./slug";
+import { SCHEMA_STATEMENTS } from "./schema.generated";
 
 // Data jsou v Cloudflare D1 (binding "DB" ve wrangler.jsonc).
 // Schéma a výchozí obsah: složka migrations/ (wrangler d1 migrations apply).
 // Lokálně `next dev` používá emulovanou D1 v .wrangler/state.
 
+// Při prvním požadavku (v každé instanci Workeru) ověří, že databáze má tabulky;
+// prázdnou databázi založí a naplní výchozím obsahem z migrations/.
+// Všechny příkazy jsou idempotentní (IF NOT EXISTS / INSERT OR IGNORE).
+let schemaReady: Promise<void> | null = null;
+
+async function ensureSchema(db: D1Database): Promise<void> {
+  const row = await db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'settings'")
+    .first();
+  if (row) return;
+  await db.batch(SCHEMA_STATEMENTS.map((sql) => db.prepare(sql)));
+}
+
 async function getDB(): Promise<D1Database> {
   const { env } = await getCloudflareContext({ async: true });
   if (!env.DB) throw new Error("Chybí D1 binding DB (wrangler.jsonc).");
+  if (!schemaReady) {
+    schemaReady = ensureSchema(env.DB).catch((err) => {
+      schemaReady = null; // příští požadavek to zkusí znovu
+      throw err;
+    });
+  }
+  await schemaReady;
   return env.DB;
 }
 

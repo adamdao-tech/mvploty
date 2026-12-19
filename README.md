@@ -79,7 +79,7 @@ Příkazy:
 npm run db:migrate:local    # lokální D1 (poprvé před `npm run dev`)
 npm run dev                 # vývoj, bindingy emuluje wrangler
 npm run preview             # build + běh jako skutečný Worker na localhostu
-npm run deploy              # build + deploy + migrace produkční D1
+npm run deploy              # build + deploy (prázdnou D1 web při prvním požadavku založí sám)
 npm run db:migrate:remote   # jen migrace produkční D1
 ```
 
