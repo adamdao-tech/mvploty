@@ -69,7 +69,7 @@ disk). Přijdou-li o ně, přijdeš o ceník i fotky zakázek.
 Web běží na Cloudflare Workers přes [OpenNext](https://opennext.js.org/cloudflare):
 
 - **Databáze:** Cloudflare D1 `mvploty-db` (binding `DB`). Schéma a výchozí obsah jsou v `migrations/`.
-- **Nahrané fotky:** Cloudflare R2 (binding `UPLOADS`, bucket vytvoří wrangler sám při prvním deployi), servírované na `/uploads/<soubor>`.
+- **Nahrané fotky:** Cloudflare R2 `mvploty-uploads` (binding `UPLOADS`; pokud chybí, založí ho při buildu `scripts/ensure-r2.mjs`), servírované na `/uploads/<soubor>`.
 - **Secrets** (Cloudflare dashboard → Settings → Variables and Secrets): `ADMIN_PASSWORD`, `SESSION_SECRET`,
   `RECAPTCHA_SECRET_KEY`. `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` musí být nastavená jako **build** proměnná.
 

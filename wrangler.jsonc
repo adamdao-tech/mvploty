@@ -28,11 +28,11 @@
     }
   ],
   // Nahrané fotky z administrace.
-  // Bez "bucket_name" ho wrangler při deployi vytvoří sám (automatic provisioning)
-  // a příště už použije ten samý. Se jménem by čekal, že bucket už existuje.
+  // Bucket musí existovat; při buildu na Cloudflare ho založí scripts/ensure-r2.mjs.
   "r2_buckets": [
     {
-      "binding": "UPLOADS"
+      "binding": "UPLOADS",
+      "bucket_name": "mvploty-uploads"
     }
   ],
   "observability": {
