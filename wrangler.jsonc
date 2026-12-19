@@ -18,6 +18,22 @@
   "images": {
     "binding": "IMAGES"
   },
+  // Databáze (ploty, zakázky, služby, nastavení, poptávky).
+  // Wrangler ji při prvním deployi vytvoří sám podle názvu; schéma: migrations/
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mvploty-db",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Nahrané fotky z administrace.
+  "r2_buckets": [
+    {
+      "binding": "UPLOADS",
+      "bucket_name": "mvploty-uploads"
+    }
+  ],
   "observability": {
     "enabled": true
   }

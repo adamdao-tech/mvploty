@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { isUpload } from "@/lib/img";
 import type { FenceType } from "@/lib/db";
 
 const CATEGORIES: { value: FenceType["category"]; label: string }[] = [
@@ -130,7 +131,7 @@ export function FenceTypeForm({
           Hlavní fotka
           {initial?.image && (
             <div className="relative mt-2 h-28 w-40 overflow-hidden rounded-lg bg-ink">
-              <Image src={initial.image} alt="" fill className="object-cover" />
+              <Image src={initial.image} unoptimized={isUpload(initial.image)} alt="" fill className="object-cover" />
             </div>
           )}
           <input
@@ -159,7 +160,7 @@ export function FenceTypeForm({
                   className="peer sr-only"
                 />
                 <div className="relative h-20 w-28 overflow-hidden rounded-lg bg-ink peer-[&:not(:checked)]:opacity-30 peer-[&:not(:checked)]:grayscale transition">
-                  <Image src={src} alt="" fill className="object-cover" />
+                  <Image src={src} unoptimized={isUpload(src)} alt="" fill className="object-cover" />
                 </div>
                 <span className="mt-1 hidden w-28 items-center justify-center rounded-full border border-line px-2 py-1 text-center text-xs text-muted hover:border-red-400/60 hover:text-red-400 peer-checked:flex">
                   ✕ Odstranit

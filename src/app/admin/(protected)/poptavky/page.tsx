@@ -11,8 +11,8 @@ function formatDate(iso: string) {
   });
 }
 
-export default function AdminInquiriesPage() {
-  const items = inquiriesRepo.list();
+export default async function AdminInquiriesPage() {
+  const items = await inquiriesRepo.list();
 
   return (
     <div>

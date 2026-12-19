@@ -10,7 +10,7 @@ export default async function EditServicePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const service = servicesRepo.getById(id);
+  const service = await servicesRepo.getById(id);
   if (!service) notFound();
 
   const boundAction = updateServiceAction.bind(null, id);

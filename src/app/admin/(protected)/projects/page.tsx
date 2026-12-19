@@ -1,10 +1,11 @@
 import Image from "next/image";
+import { isUpload } from "@/lib/img";
 import Link from "next/link";
 import { projectsRepo } from "@/lib/db";
 import { deleteProjectAction } from "../../actions";
 
-export default function AdminProjectsPage() {
-  const items = projectsRepo.list();
+export default async function AdminProjectsPage() {
+  const items = await projectsRepo.list();
 
   return (
     <div>
@@ -26,7 +27,7 @@ export default function AdminProjectsPage() {
           >
             <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-ink">
               {p.photos[0] && (
-                <Image src={p.photos[0]} alt={p.title} fill className="object-cover" />
+                <Image src={p.photos[0]} unoptimized={isUpload(p.photos[0])} alt={p.title} fill className="object-cover" />
               )}
             </div>
             <div className="flex-1 min-w-0">

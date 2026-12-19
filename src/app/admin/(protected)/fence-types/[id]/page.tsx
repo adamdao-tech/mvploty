@@ -10,7 +10,7 @@ export default async function EditFenceTypePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const fence = fenceTypesRepo.getById(id);
+  const fence = await fenceTypesRepo.getById(id);
   if (!fence) notFound();
 
   const boundAction = updateFenceTypeAction.bind(null, id);

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { isUpload } from "@/lib/img";
 import { projectsRepo, type FenceCategory } from "@/lib/db";
 
 const projectCategoryBadge: Record<FenceCategory, string> = {
@@ -10,8 +11,8 @@ const projectCategoryBadge: Record<FenceCategory, string> = {
 
 export const dynamic = "force-dynamic";
 
-export default function ReferencePage() {
-  const projects = projectsRepo.listPublished();
+export default async function ReferencePage() {
+  const projects = await projectsRepo.listPublished();
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-20">
@@ -35,7 +36,7 @@ export default function ReferencePage() {
                       p.photos.length === 1 ? "col-span-2" : ""
                     } ${i === 0 ? "" : "border-l border-line"}`}
                   >
-                    <Image src={src} alt={p.title} fill className="object-cover" />
+                    <Image src={src} unoptimized={isUpload(src)} alt={p.title} fill className="object-cover" />
                   </div>
                 ))}
               </div>

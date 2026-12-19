@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { isUpload } from "@/lib/img";
 import Link from "next/link";
 import Script from "next/script";
 import {
@@ -31,9 +32,9 @@ export default async function Home({
   searchParams: Promise<{ sent?: string; error?: string }>;
 }) {
   const { sent, error } = await searchParams;
-  const fenceTypes = fenceTypesRepo.list();
-  const projects = projectsRepo.listPublished();
-  const settings = settingsRepo.get();
+  const fenceTypes = await fenceTypesRepo.list();
+  const projects = await projectsRepo.listPublished();
+  const settings = await settingsRepo.get();
 
   return (
     <>
@@ -42,7 +43,7 @@ export default async function Home({
         {settings.heroImage && (
           <>
             <Image
-              src={settings.heroImage}
+              src={settings.heroImage} unoptimized={isUpload(settings.heroImage)}
               alt=""
               fill
               priority
@@ -100,7 +101,7 @@ export default async function Home({
               <div className="relative aspect-[4/3] overflow-hidden">
                 {fence.image && (
                   <Image
-                    src={fence.image}
+                    src={fence.image} unoptimized={isUpload(fence.image)}
                     alt={fence.name}
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -143,7 +144,7 @@ export default async function Home({
                   <div className="relative aspect-[4/3] overflow-hidden">
                     {p.photos[0] && (
                       <Image
-                        src={p.photos[0]}
+                        src={p.photos[0]} unoptimized={isUpload(p.photos[0])}
                         alt={p.title}
                         fill
                         className="object-cover"
@@ -221,7 +222,7 @@ export default async function Home({
             {settings.aboutImage && (
               <div className="relative aspect-[4/5] lg:aspect-auto overflow-hidden">
                 <Image
-                  src={settings.aboutImage}
+                  src={settings.aboutImage} unoptimized={isUpload(settings.aboutImage)}
                   alt=""
                   fill
                   className="object-cover"

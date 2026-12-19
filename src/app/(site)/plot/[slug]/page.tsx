@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { isUpload } from "@/lib/img";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { fenceTypesRepo, type FenceCategory } from "@/lib/db";
@@ -18,7 +19,7 @@ export default async function FenceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const fence = fenceTypesRepo.getBySlug(slug);
+  const fence = await fenceTypesRepo.getBySlug(slug);
 
   if (!fence) {
     notFound();
@@ -36,7 +37,7 @@ export default async function FenceDetailPage({
       <div className="mt-6 relative aspect-[16/9] overflow-hidden bg-panel">
         {fence.image && (
           <Image
-            src={fence.image}
+            src={fence.image} unoptimized={isUpload(fence.image)}
             alt={fence.name}
             fill
             className="object-cover"
@@ -53,7 +54,7 @@ export default async function FenceDetailPage({
         <div className="mt-3 grid grid-cols-3 sm:grid-cols-4 gap-3">
           {fence.gallery.map((src) => (
             <div key={src} className="relative aspect-square overflow-hidden bg-panel">
-              <Image src={src} alt={fence.name} fill className="object-cover" />
+              <Image src={src} unoptimized={isUpload(src)} alt={fence.name} fill className="object-cover" />
             </div>
           ))}
         </div>

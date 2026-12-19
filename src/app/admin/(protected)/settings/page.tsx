@@ -1,9 +1,10 @@
 import Image from "next/image";
+import { isUpload } from "@/lib/img";
 import { settingsRepo } from "@/lib/db";
 import { updateSettingsAction } from "../../actions";
 
-export default function AdminSettingsPage() {
-  const s = settingsRepo.get();
+export default async function AdminSettingsPage() {
+  const s = await settingsRepo.get();
 
   return (
     <div>
@@ -43,7 +44,7 @@ export default function AdminSettingsPage() {
               Fotka hero
               {s.heroImage && (
                 <div className="relative mt-2 h-40 w-64 overflow-hidden rounded-lg bg-ink">
-                  <Image src={s.heroImage} alt="" fill className="object-cover" />
+                  <Image src={s.heroImage} unoptimized={isUpload(s.heroImage)} alt="" fill className="object-cover" />
                 </div>
               )}
               <input
@@ -80,7 +81,7 @@ export default function AdminSettingsPage() {
               Fotka
               {s.aboutImage && (
                 <div className="relative mt-2 h-40 w-64 overflow-hidden rounded-lg bg-ink">
-                  <Image src={s.aboutImage} alt="" fill className="object-cover" />
+                  <Image src={s.aboutImage} unoptimized={isUpload(s.aboutImage)} alt="" fill className="object-cover" />
                 </div>
               )}
               <input

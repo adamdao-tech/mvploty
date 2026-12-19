@@ -10,7 +10,7 @@ export default async function EditProjectPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const project = projectsRepo.getById(id);
+  const project = await projectsRepo.getById(id);
   if (!project) notFound();
 
   const boundAction = updateProjectAction.bind(null, id);

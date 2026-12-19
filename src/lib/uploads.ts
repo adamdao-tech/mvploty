@@ -1,49 +1,51 @@
 import "server-only";
-import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
-import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
+// Nahrané fotky se ukládají do Cloudflare R2 (binding "UPLOADS" ve wrangler.jsonc)
+// a web je servíruje přes route src/app/uploads/[file]/route.ts na adrese /uploads/<soubor>.
 
-const ALLOWED_TYPES = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/gif",
-]);
+const ALLOWED_TYPES: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+};
 
-function extFor(mime: string): string {
-  switch (mime) {
-    case "image/png":
-      return "png";
-    case "image/webp":
-      return "webp";
-    case "image/gif":
-      return "gif";
-    default:
-      return "jpg";
-  }
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // 20 MB na soubor
+
+/** Platný název souboru v R2: <uuid>.<přípona> — chrání před path traversal a cizími klíči. */
+export const UPLOAD_NAME_RE = /^[0-9a-f-]{36}\.(png|jpg|webp|gif)$/;
+
+export async function getUploadsBucket(): Promise<R2Bucket> {
+  const { env } = await getCloudflareContext({ async: true });
+  if (!env.UPLOADS) throw new Error("Chybí R2 binding UPLOADS (wrangler.jsonc).");
+  return env.UPLOADS;
 }
 
-/** Uloží nahraný soubor do public/uploads a vrátí veřejnou cestu (např. /uploads/xxx.jpg). */
-export async function saveUploadedFile(file: File): Promise<string | null> {
-  if (!file || file.size === 0) return null;
-  if (!ALLOWED_TYPES.has(file.type)) {
+function isFile(v: unknown): v is File {
+  return typeof v === "object" && v !== null && "arrayBuffer" in v && "size" in v;
+}
+
+/** Uloží nahraný soubor do R2 a vrátí veřejnou cestu (např. /uploads/xxx.jpg). */
+export async function saveUploadedFile(file: unknown): Promise<string | null> {
+  if (!isFile(file) || file.size === 0) return null;
+  const ext = ALLOWED_TYPES[file.type];
+  if (!ext) {
     throw new Error(`Nepodporovaný typ souboru: ${file.type || "neznámý"}`);
   }
-  const MAX_BYTES = 100 * 1024 * 1024; // 100 MB
-  if (file.size > MAX_BYTES) {
-    throw new Error("Soubor je příliš velký (max 100 MB).");
+  if (file.size > MAX_UPLOAD_BYTES) {
+    throw new Error("Soubor je příliš velký (max 20 MB).");
   }
-  mkdirSync(UPLOAD_DIR, { recursive: true });
-  const filename = `${randomUUID()}.${extFor(file.type)}`;
-  const bytes = Buffer.from(await file.arrayBuffer());
-  writeFileSync(path.join(UPLOAD_DIR, filename), bytes);
+  const filename = `${crypto.randomUUID()}.${ext}`;
+  const bucket = await getUploadsBucket();
+  await bucket.put(filename, await file.arrayBuffer(), {
+    httpMetadata: { contentType: file.type, cacheControl: "public, max-age=31536000, immutable" },
+  });
   return `/uploads/${filename}`;
 }
 
 /** Zpracuje víc souborů najednou, přeskočí prázdné vstupy. */
-export async function saveUploadedFiles(files: File[]): Promise<string[]> {
+export async function saveUploadedFiles(files: unknown[]): Promise<string[]> {
   const results: string[] = [];
   for (const file of files) {
     const saved = await saveUploadedFile(file);
@@ -52,21 +54,20 @@ export async function saveUploadedFiles(files: File[]): Promise<string[]> {
   return results;
 }
 
-/** Smaže nahraný soubor z public/uploads podle jeho veřejné cesty (např. /uploads/xxx.jpg). */
-export function deleteUploadedFile(publicPath: string | null | undefined): void {
+/** Smaže nahraný soubor z R2 podle jeho veřejné cesty (např. /uploads/xxx.jpg). */
+export async function deleteUploadedFile(publicPath: string | null | undefined): Promise<void> {
   if (!publicPath || !publicPath.startsWith("/uploads/")) return;
-  const filename = path.basename(publicPath);
-  const filePath = path.join(UPLOAD_DIR, filename);
-  // Jistota, že nesmažeme nic mimo upload adresář (path traversal).
-  if (path.dirname(filePath) !== UPLOAD_DIR) return;
+  const filename = publicPath.slice("/uploads/".length);
+  if (!UPLOAD_NAME_RE.test(filename)) return;
   try {
-    if (existsSync(filePath)) unlinkSync(filePath);
+    const bucket = await getUploadsBucket();
+    await bucket.delete(filename);
   } catch {
     // soubor už neexistuje / nejde smazat — ignorovat
   }
 }
 
 /** Smaže víc nahraných souborů najednou. */
-export function deleteUploadedFiles(publicPaths: (string | null | undefined)[]): void {
-  for (const p of publicPaths) deleteUploadedFile(p);
+export async function deleteUploadedFiles(publicPaths: (string | null | undefined)[]): Promise<void> {
+  await Promise.all(publicPaths.map((p) => deleteUploadedFile(p)));
 }

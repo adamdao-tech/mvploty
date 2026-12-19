@@ -1,10 +1,11 @@
 import Image from "next/image";
+import { isUpload } from "@/lib/img";
 import Link from "next/link";
 import { fenceTypesRepo } from "@/lib/db";
 import { deleteFenceTypeAction } from "../../actions";
 
-export default function AdminFenceTypesPage() {
-  const items = fenceTypesRepo.list();
+export default async function AdminFenceTypesPage() {
+  const items = await fenceTypesRepo.list();
 
   return (
     <div>
@@ -26,7 +27,7 @@ export default function AdminFenceTypesPage() {
           >
             <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-ink">
               {f.image && (
-                <Image src={f.image} alt={f.name} fill className="object-cover" />
+                <Image src={f.image} unoptimized={isUpload(f.image)} alt={f.name} fill className="object-cover" />
               )}
             </div>
             <div className="flex-1 min-w-0">

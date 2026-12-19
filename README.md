@@ -63,3 +63,24 @@ SESSION_SECRET=<výstup: openssl rand -hex 32>
 (fotky) musí přežít redeploy — nasaď je mimo adresář, který se maže
 při každém buildu, a pravidelně je zálohuj (např. `rsync` na jiný
 disk). Přijdou-li o ně, přijdeš o ceník i fotky zakázek.
+
+## Nasazení na Cloudflare Workers
+
+Web běží na Cloudflare Workers přes [OpenNext](https://opennext.js.org/cloudflare):
+
+- **Databáze:** Cloudflare D1 `mvploty-db` (binding `DB`). Schéma a výchozí obsah jsou v `migrations/`.
+- **Nahrané fotky:** Cloudflare R2 `mvploty-uploads` (binding `UPLOADS`), servírované na `/uploads/<soubor>`.
+- **Secrets** (Cloudflare dashboard → Settings → Variables and Secrets): `ADMIN_PASSWORD`, `SESSION_SECRET`,
+  `RECAPTCHA_SECRET_KEY`. `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` musí být nastavená jako **build** proměnná.
+
+Příkazy:
+
+```bash
+npm run db:migrate:local    # lokální D1 (poprvé před `npm run dev`)
+npm run dev                 # vývoj, bindingy emuluje wrangler
+npm run preview             # build + běh jako skutečný Worker na localhostu
+npm run deploy              # build + deploy + migrace produkční D1
+npm run db:migrate:remote   # jen migrace produkční D1
+```
+
+Lokální hesla pro `preview` patří do `.dev.vars` (stejný formát jako `.env.local`, není v gitu).

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { servicesRepo } from "@/lib/db";
 import { deleteServiceAction } from "../../actions";
 
-export default function AdminServicesPage() {
-  const items = servicesRepo.list();
+export default async function AdminServicesPage() {
+  const items = await servicesRepo.list();
 
   return (
     <div>

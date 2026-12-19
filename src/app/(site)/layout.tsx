@@ -30,8 +30,8 @@ export const viewport: Viewport = {
 // Patička čte kontakt ze settings v DB — ať se změna v adminu projeví hned všude.
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  const settings = settingsRepo.get();
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const settings = await settingsRepo.get();
 
   return (
     <html

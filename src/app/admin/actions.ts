@@ -60,7 +60,7 @@ export async function createFenceTypeAction(formData: FormData) {
   const galleryFiles = (formData.getAll("galleryFiles") as File[]).filter((f) => f && f.size > 0);
   const gallery = await saveUploadedFiles(galleryFiles);
 
-  fenceTypesRepo.create({
+  await fenceTypesRepo.create({
     name: String(formData.get("name") || ""),
     category: String(formData.get("category") || "other") as FenceCategory,
     tagline: String(formData.get("tagline") || ""),
@@ -83,7 +83,7 @@ export async function createFenceTypeAction(formData: FormData) {
 
 export async function updateFenceTypeAction(id: string, formData: FormData) {
   await requireAdmin();
-  const existing = fenceTypesRepo.getById(id);
+  const existing = await fenceTypesRepo.getById(id);
   if (!existing) redirect("/admin/fence-types");
 
   const newImage = await saveUploadedFile(formData.get("imageFile") as File);
@@ -92,10 +92,10 @@ export async function updateFenceTypeAction(id: string, formData: FormData) {
 
   const keptGallery = formData.getAll("keepGallery").map(String);
   const removedFromGallery = existing!.gallery.filter((g) => !keptGallery.includes(g));
-  deleteUploadedFiles(removedFromGallery);
-  if (newImage && existing!.image) deleteUploadedFile(existing!.image);
+  await deleteUploadedFiles(removedFromGallery);
+  if (newImage && existing!.image) await deleteUploadedFile(existing!.image);
 
-  fenceTypesRepo.update(id, {
+  await fenceTypesRepo.update(id, {
     name: String(formData.get("name") || ""),
     category: String(formData.get("category") || "other") as FenceCategory,
     tagline: String(formData.get("tagline") || ""),
@@ -120,11 +120,11 @@ export async function deleteFenceTypeAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") || "");
   if (id) {
-    const existing = fenceTypesRepo.getById(id);
-    fenceTypesRepo.delete(id);
+    const existing = await fenceTypesRepo.getById(id);
+    await fenceTypesRepo.delete(id);
     if (existing) {
-      deleteUploadedFile(existing.image);
-      deleteUploadedFiles(existing.gallery);
+      await deleteUploadedFile(existing.image);
+      await deleteUploadedFiles(existing.gallery);
     }
   }
   revalidatePublic();
@@ -137,7 +137,7 @@ export async function createProjectAction(formData: FormData) {
   const photoFiles = (formData.getAll("photoFiles") as File[]).filter((f) => f && f.size > 0);
   const photos = await saveUploadedFiles(photoFiles);
 
-  projectsRepo.create({
+  await projectsRepo.create({
     title: String(formData.get("title") || ""),
     category: String(formData.get("category") || "other") as FenceCategory,
     year: String(formData.get("year") || ""),
@@ -157,16 +157,16 @@ export async function createProjectAction(formData: FormData) {
 
 export async function updateProjectAction(id: string, formData: FormData) {
   await requireAdmin();
-  const existing = projectsRepo.getById(id);
+  const existing = await projectsRepo.getById(id);
   if (!existing) redirect("/admin/projects");
 
   const photoFiles = (formData.getAll("photoFiles") as File[]).filter((f) => f && f.size > 0);
   const newPhotos = await saveUploadedFiles(photoFiles);
   const keptPhotos = formData.getAll("keepPhotos").map(String);
   const removedPhotos = existing!.photos.filter((p) => !keptPhotos.includes(p));
-  deleteUploadedFiles(removedPhotos);
+  await deleteUploadedFiles(removedPhotos);
 
-  projectsRepo.update(id, {
+  await projectsRepo.update(id, {
     title: String(formData.get("title") || ""),
     category: String(formData.get("category") || "other") as FenceCategory,
     year: String(formData.get("year") || ""),
@@ -188,9 +188,9 @@ export async function deleteProjectAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") || "");
   if (id) {
-    const existing = projectsRepo.getById(id);
-    projectsRepo.delete(id);
-    if (existing) deleteUploadedFiles(existing.photos);
+    const existing = await projectsRepo.getById(id);
+    await projectsRepo.delete(id);
+    if (existing) await deleteUploadedFiles(existing.photos);
   }
   revalidatePublic();
   revalidatePath("/admin/projects");
@@ -199,7 +199,7 @@ export async function deleteProjectAction(formData: FormData) {
 // --- Service (co nabízíme) ---
 export async function createServiceAction(formData: FormData) {
   await requireAdmin();
-  servicesRepo.create({
+  await servicesRepo.create({
     title: String(formData.get("title") || ""),
     description: String(formData.get("description") || ""),
     order: Number(formData.get("order") || 0),
@@ -211,7 +211,7 @@ export async function createServiceAction(formData: FormData) {
 
 export async function updateServiceAction(id: string, formData: FormData) {
   await requireAdmin();
-  servicesRepo.update(id, {
+  await servicesRepo.update(id, {
     title: String(formData.get("title") || ""),
     description: String(formData.get("description") || ""),
     order: Number(formData.get("order") || 0),
@@ -224,7 +224,7 @@ export async function updateServiceAction(id: string, formData: FormData) {
 export async function deleteServiceAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") || "");
-  if (id) servicesRepo.delete(id);
+  if (id) await servicesRepo.delete(id);
   revalidatePublic();
   revalidatePath("/admin/services");
 }
@@ -232,19 +232,19 @@ export async function deleteServiceAction(formData: FormData) {
 // --- Nastavení webu (hero, o nás, kroky, kontakt) ---
 export async function updateSettingsAction(formData: FormData) {
   await requireAdmin();
-  const current = settingsRepo.get();
+  const current = await settingsRepo.get();
 
   const heroImageUpload = await saveUploadedFile(formData.get("heroImageFile") as File);
   const aboutImageUpload = await saveUploadedFile(formData.get("aboutImageFile") as File);
-  if (heroImageUpload && current.heroImage) deleteUploadedFile(current.heroImage);
-  if (aboutImageUpload && current.aboutImage) deleteUploadedFile(current.aboutImage);
+  if (heroImageUpload && current.heroImage) await deleteUploadedFile(current.heroImage);
+  if (aboutImageUpload && current.aboutImage) await deleteUploadedFile(current.aboutImage);
 
   const steps: SiteSettings["steps"] = [0, 1, 2].map((i) => ({
     title: String(formData.get(`stepTitle${i}`) || ""),
     description: String(formData.get(`stepDescription${i}`) || ""),
   }));
 
-  settingsRepo.update({
+  await settingsRepo.update({
     heroEyebrow: String(formData.get("heroEyebrow") || ""),
     heroTitle: String(formData.get("heroTitle") || ""),
     heroSubtitle: String(formData.get("heroSubtitle") || ""),
@@ -268,13 +268,13 @@ export async function setInquiryHandledAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") || "");
   const handled = formData.get("handled") === "on";
-  if (id) inquiriesRepo.setHandled(id, handled);
+  if (id) await inquiriesRepo.setHandled(id, handled);
   revalidatePath("/admin/poptavky");
 }
 
 export async function deleteInquiryAction(formData: FormData) {
   await requireAdmin();
   const id = String(formData.get("id") || "");
-  if (id) inquiriesRepo.delete(id);
+  if (id) await inquiriesRepo.delete(id);
   revalidatePath("/admin/poptavky");
 }

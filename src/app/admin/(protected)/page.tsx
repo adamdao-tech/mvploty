@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { fenceTypesRepo, projectsRepo, servicesRepo, inquiriesRepo } from "@/lib/db";
 
-export default function AdminDashboard() {
-  const fenceCount = fenceTypesRepo.list().length;
-  const projectCount = projectsRepo.list().length;
-  const serviceCount = servicesRepo.list().length;
-  const inquiries = inquiriesRepo.list();
+export default async function AdminDashboard() {
+  const fenceCount = (await fenceTypesRepo.list()).length;
+  const projectCount = (await projectsRepo.list()).length;
+  const serviceCount = (await servicesRepo.list()).length;
+  const inquiries = await inquiriesRepo.list();
   const newInquiries = inquiries.filter((i) => !i.handled).length;
 
   const cards = [

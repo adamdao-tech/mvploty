@@ -46,6 +46,6 @@ export async function createInquiryAction(formData: FormData) {
     redirect("/?error=1#kontakt");
   }
 
-  inquiriesRepo.create({ name, phone, email, fenceType, message });
+  await inquiriesRepo.create({ name, phone, email, fenceType, message });
   redirect("/?sent=1#kontakt");
 }
