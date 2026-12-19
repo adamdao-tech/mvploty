@@ -28,10 +28,11 @@
     }
   ],
   // Nahrané fotky z administrace.
+  // Bez "bucket_name" ho wrangler při deployi vytvoří sám (automatic provisioning)
+  // a příště už použije ten samý. Se jménem by čekal, že bucket už existuje.
   "r2_buckets": [
     {
-      "binding": "UPLOADS",
-      "bucket_name": "mvploty-uploads"
+      "binding": "UPLOADS"
     }
   ],
   "observability": {
